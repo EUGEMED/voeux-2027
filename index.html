@@ -43,12 +43,13 @@ input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;b
 .mot{width:100%;text-align:left;background:#ffffff0d;border-left:3px solid var(--or);border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 #moi{display:block;width:auto;height:auto;max-width:220px;max-height:280px;margin:1rem auto;border-radius:16px;border:3px solid var(--or);box-shadow:0 0 28px var(--or)}
+#son{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;width:52px;height:52px;padding:0;font-size:1.4rem}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
-<div id="env"><div class="lettre"><b>EM</b></div><button id="ouvrir">Ouvrir l’enveloppe</button></div>
-<main>
+<div id="env"><div class="lettre"><b>EM</b></div><div style="width:min(80vw,340px)"><input id="code" type="password" placeholder="Code de la famille" aria-label="Code de la famille"><button id="ouvrir">Ouvrir l’enveloppe</button><p id="refus" role="status"></p></div></div>
+<main hidden>
 <section>
 <h1>Bonne et heureuse année</h1>
 <div class="an">2027</div>
@@ -58,9 +59,8 @@ input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;b
 <div id="famille"></div>
 <section id="prive">
 <h2 style="--c:#ffd37a">Nos souvenirs</h2>
-<div id="porte" style="width:100%"><p>Entrez le code de la famille pour voir l’album et laisser un mot.</p>
-<input id="code" type="password" placeholder="Code de la famille" aria-label="Code de la famille"><button id="entrer">Entrer</button></div>
-<div id="dedans" style="width:100%" hidden>
+
+<div id="dedans" style="width:100%">
 <div id="grille"></div>
 <h2 style="--c:#ff9ec0">Livre d’or</h2>
 <input id="nom" maxlength="40" placeholder="Votre prénom" aria-label="Votre prénom">
@@ -131,9 +131,8 @@ document.querySelectorAll('.carte button').forEach(b=>b.onclick=()=>{const r=b.g
 // Collez ici les deux valeurs de votre projet Supabase (jamais la clé secrète)
 const URL_SB='https://vqbkfirouwqchtqidoud.supabase.co', CLE_SB='sb_publishable_2uWwZcnXhdlONBcdd1d_5A_EgswlSN7', COMPTE='famille@example.com';
 const $=id=>document.getElementById(id);
-$('ouvrir').onclick=()=>{$('env').classList.add('ouvert');$('go').click()};
-if(!URL_SB.startsWith('https')||!window.supabase){$('prive').hidden=true}else{
-const sb=supabase.createClient(URL_SB,CLE_SB);
+if(!window.supabase){$('refus').textContent='Connexion impossible. Vérifiez Internet et actualisez la page.'}else{
+const sb=supabase.createClient(URL_SB,CLE_SB,{auth:{persistSession:false}});
 const PORTRAITS=['maman','papa','freres','grande-soeur','petite-soeur'];
 async function mots(){const{data,error}=await sb.from('messages').select('nom,texte').order('cree_le',{ascending:false});
 if(error)return $('info').textContent='Les messages ne se chargent pas. Réessayez.';
@@ -152,18 +151,34 @@ if(base==='moi'&&!video){$('moi').src=l.signedUrl;$('moi').hidden=false;return}
 if(r>=0&&!video){el.className='portrait';el.alt='Portrait';const c=document.querySelectorAll('#famille .carte')[r];c.querySelector('.lanterne,.portrait').replaceWith(el);return}
 if(video){el.controls=true;el.playsInline=true;el.preload='metadata'}else{el.alt='Souvenir de famille';el.loading='lazy';el.onclick=()=>{const g=document.querySelector('dialog');g.firstElementChild.src=el.src;g.showModal()}}
 $('grille').append(el)})}
-function entrer(){$('porte').hidden=true;$('dedans').hidden=false;$('info').textContent='';album();mots()}
-$('entrer').onclick=async()=>{$('info').textContent='Un instant…';
+$('ouvrir').onclick=async()=>{$('ouvrir').disabled=true;$('refus').textContent='Un instant…';
 const{error}=await sb.auth.signInWithPassword({email:COMPTE,password:$('code').value.trim()});
-if(error)$('info').textContent='Refusé : '+error.message;else entrer()};
+if(error){$('ouvrir').disabled=false;$('refus').textContent=error.message==='Invalid login credentials'?'Code incorrect. Réessayez.':'Refusé : '+error.message;return}
+document.querySelector('main').hidden=false;$('env').classList.add('ouvert');$('env').inert=true;scrollTo(0,0);$('go').click();window.lanceMusique();album();mots()};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('ouvrir').click()};
 $('envoyer').onclick=async()=>{const nom=$('nom').value.trim(),texte=$('texte').value.trim();
 if(!nom||!texte)return $('info').textContent='Écrivez votre prénom et votre message.';
 $('envoyer').disabled=true;const{error}=await sb.from('messages').insert({nom,texte});$('envoyer').disabled=false;
 if(error)return $('info').textContent='Le message n’est pas parti. Réessayez.';
 $('texte').value='';$('info').textContent='Merci, votre message est arrivé ✨';eclat(innerWidth/2,innerHeight/2,'#ff9ec0');mots()};
 document.querySelector('dialog').onclick=e=>e.currentTarget.close();
-sb.auth.getSession().then(({data})=>data.session&&entrer());
 }
+</script>
+<button id="son" hidden aria-label="Couper ou remettre la musique">🔊</button>
+<script>
+(()=>{const N=[[60,1],[65,1.5],[64,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+let a,coupe=false,video=false;const b=document.getElementById('son');
+function note(m,t,d){[[1,.14],[2,.035]].forEach(([h,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(m-69)/12)*h;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.5);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.6)})}
+function joue(){let t=a.currentTime+.1;N.forEach(([m,d])=>{note(m,t,d*.6);t+=d*.6});
+const fin=t+1.5,attend=()=>a.currentTime<fin?setTimeout(attend,500):joue();attend()}
+const regle=()=>{if(a)(coupe||video||document.hidden)?a.suspend():a.resume()};
+document.getElementById('ouvrir').addEventListener('click',()=>{const A=window.AudioContext||window.webkitAudioContext;if(a||!A)return;a=new A();a.resume()});
+let lancee=false;window.lanceMusique=()=>{if(!a||lancee)return;lancee=true;b.hidden=false;joue()};
+b.onclick=()=>{coupe=!coupe;b.textContent=coupe?'🔇':'🔊';regle()};
+document.addEventListener('play',()=>{video=true;regle()},true);
+['pause','ended'].forEach(e=>document.addEventListener(e,()=>{video=false;regle()},true));
+document.addEventListener('visibilitychange',regle)})();
 </script>
 </body>
 </html>
