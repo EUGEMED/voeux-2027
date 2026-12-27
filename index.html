@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonne année 2027, ma famille ✨</title>
+<meta name="claude:search" content="Des vœux de nouvel an 2027 en français, avec une prière pour la mère, le père, les frères et les sœurs. Fond de nuit étoilée, lanternes et feux d’artifice.">
+<meta property="og:title" content="✨ Un message de lumière pour notre famille">
+<meta property="og:description" content="Bonne et heureuse année 2027. Touchez pour ouvrir.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Great+Vibes&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--or:#ffd37a;--lait:#fff6e4;--fond:#0a0f2c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2a1e5c,var(--fond) 60%) fixed var(--fond);color:var(--lait);font:18px/1.7 Nunito,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+section{min-height:90vh;min-height:90svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:3rem 1.25rem;max-width:38rem;margin:auto}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.2}
+h1{font-size:clamp(2rem,8vw,3rem)}
+.an{font:700 clamp(6rem,34vw,13rem)/1 Fraunces,Georgia,serif;background:linear-gradient(100deg,#b9802c,#fff1c4,#ffd37a,#b9802c);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 5s linear infinite;filter:drop-shadow(0 0 24px #ffb84d88)}
+@keyframes brille{to{background-position:250%}}
+h2{font:400 clamp(3rem,13vw,4.4rem)/1.2 'Great Vibes',cursive;color:var(--c);text-shadow:0 0 22px var(--c)}
+.carte{width:100%;margin-top:1.5rem;padding:2rem 1.4rem;border:1px solid var(--c);border-radius:200px 200px 18px 18px;background:#ffffff0d;box-shadow:0 0 45px -12px var(--c),inset 0 0 40px -25px var(--c)}
+.carte p{font:400 1.15rem/1.8 Fraunces,Georgia,serif;margin:1.5rem 0}
+.lanterne{font-size:3rem;animation:flotte 4s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-12px) rotate(4deg)}}
+.js .carte{opacity:0;transform:translateY(40px) scale(.96);transition:1s}
+.js .vu .carte{opacity:1;transform:none}
+button{font:700 1rem Nunito,system-ui,sans-serif;background:var(--c,var(--or));color:#14102e;border:0;border-radius:99px;padding:.85rem 1.6rem;cursor:pointer;box-shadow:0 0 24px var(--c,var(--or))}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<section>
+<h1>Bonne et heureuse année</h1>
+<div class="an">2027</div>
+<p>À ma famille bien-aimée, j’ai allumé une lumière pour chacun de vous.</p>
+<button id="go">Ouvrir mon message</button>
+</section>
+<div id="famille"></div>
+<section>
+<h2 style="--c:#ffd37a">Notre famille</h2>
+<p>Que Dieu nous garde unis, en bonne santé et dans la joie, tout au long de l’année. Amen.</p>
+<p>Avec tout mon amour,<br>votre frère informaticien,<br><strong>EUGE-MED</strong></p>
+<button id="feu">Lancer le feu d’artifice</button>
+</section>
+</main>
+<script>
+// Modifiez les titres et les prières ici
+const F=[
+['Maman','🌹','#ff9ec0','Maman, toi qui nous as portés et tant donné, que Dieu te comble de santé, de paix et de longs jours. Que tes prières pour nous soient exaucées et que ton sourire ne s’éteigne jamais. Amen.'],
+['Papa','🌟','#8fc7ff','Papa, notre pilier, que Dieu renouvelle tes forces et protège tes pas. Qu’il récompense tes sacrifices et t’accorde le repos du cœur, la santé et la fierté de voir grandir les tiens. Amen.'],
+['Mes frères','🛡️','#7ee8b5','Mes frères, que cette année vous ouvre des portes. Que vos projets réussissent, que vos efforts portent leurs fruits et que la sagesse guide vos choix. Restons toujours solidaires. Amen.'],
+['Ma grande sœur et ses enfants','🌻','#ffb86b','Grande sœur, que Dieu te donne force et douceur dans ton foyer. Qu’il protège tes enfants, éclaire leur intelligence et les fasse grandir en santé, pour ta plus grande joie. Amen.'],
+['Ma petite sœur','🦋','#c9a7ff','Petite sœur, que ton année soit pleine de réussite et de beaux commencements. Que Dieu te préserve, guide tes rêves et te garde confiante et rayonnante. Amen.']];
+document.documentElement.classList.add('js');
+document.getElementById('famille').innerHTML=F.map(([n,i,c,t])=>`<section style="--c:${c}"><h2>${n}</h2><div class="carte"><div class="lanterne">${i}</div><p>${t}</p><button>Recevoir ma lumière</button></div></section>`).join('');
+const io=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('vu')),{threshold:.2});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+const cv=document.querySelector('canvas'),x=cv.getContext('2d'),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C=['#ffd37a','#ff9ec0','#8fc7ff','#7ee8b5','#c9a7ff','#ffffff'],hasard=a=>a[Math.random()*a.length|0];
+let W,H,P=[],R=[],S=[],debut=0,avant=0;
+function taille(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',taille);taille();
+const E=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()*6]);
+function etoile(px,py,r,c,a){x.globalAlpha=a;x.fillStyle=c;x.beginPath();
+for(let i=0;i<8;i++){const g=i*Math.PI/4,d=i%2?r*.28:r;x.lineTo(px+Math.cos(g)*d,py+Math.sin(g)*d)}x.fill()}
+function eclat(px,py,c){if(calme)return;for(let i=0;i<110;i++){const g=Math.random()*6.283,v=i%3?3+Math.random()*3:1+Math.random()*2;
+P.push({x:px,y:py,dx:Math.cos(g)*v,dy:Math.sin(g)*v,c:i%6?c:'#fff',l:1,u:.008+Math.random()*.008})}}
+function cibles(){const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d'),f=Math.min(W*.38,H*.3,300);
+g.font=`700 ${f}px Fraunces,Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('2027',W/2,H*.45);
+const d=g.getImageData(0,0,o.width,o.height).data,pas=Math.max(4,Math.round(f/30)),L=[];
+for(let j=0;j<o.height;j+=pas)for(let i=0;i<o.width;i+=pas)if(d[(j*o.width+i)*4+3]>128)L.push([i,j,pas]);return L}
+function feu(){debut=performance.now();P=[];R=[];
+S=cibles().map(([tx,ty,pas])=>({tx,ty,pas,sx:Math.random()*W,sy:Math.random()*H*.8,r:Math.random()*.9,p:Math.random()*6,c:Math.random()<.7?'#ffd37a':'#fff6e4'}));
+if(!calme)for(let i=0;i<9;i++)setTimeout(()=>R.push({x:W*(.12+Math.random()*.76),y:H,ty:H*(.12+Math.random()*.4),c:C[i%6]}),i*330)}
+function dessine(t){const k=Math.min((t-avant)/16.7,3)||1;avant=t;x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);
+const s=debut?(performance.now()-debut)/1000:99,fin=Math.max(0,Math.min(1,(9.5-s)/1.2));
+if(s<9.5){x.globalAlpha=Math.min(s,1)*fin*.88;x.fillStyle='#050820';x.fillRect(0,0,W,H)}
+E.forEach(([a,b,p])=>etoile(a*W,b*H,2.5,'#fff',.15+.6*Math.abs(Math.sin((calme?0:t/900)+p))));
+x.globalCompositeOperation='lighter';
+R=R.filter(r=>{r.y-=11*k;etoile(r.x,r.y,6,'#fff',1);x.globalAlpha=.6;x.fillStyle=r.c;x.fillRect(r.x-1.5,r.y,3,30);if(r.y>r.ty)return true;eclat(r.x,r.y,r.c);return false});
+P=P.filter(p=>(p.l-=p.u*k)>0);
+P.forEach(p=>{p.x+=p.dx*k;p.y+=p.dy*k;p.dy+=.04*k;p.dx*=.975;p.dy*=.975;
+x.globalAlpha=p.l*.6;x.strokeStyle=p.c;x.lineWidth=1.5;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.dx*5,p.y-p.dy*5);x.stroke();
+if(Math.random()<.7)etoile(p.x,p.y,3+p.l*3,p.c,p.l)});
+if(s>3&&s<9.5)S.forEach(e=>{let q=calme?1:Math.max(0,Math.min(1,(s-3-e.r)/1.8));if(!q)return;q=1-Math.pow(1-q,3);
+const sc=calme?1:.7+.3*Math.sin(t/160+e.p),grand=!calme&&Math.sin(t/300+e.p*7)>.96;
+etoile(e.sx+(e.tx-e.sx)*q,e.sy+(e.ty-e.sy)*q,e.pas*(grand?2.4:.95)*sc,e.c,fin*(.6+.4*sc))});
+requestAnimationFrame(dessine)}
+requestAnimationFrame(dessine);
+let attente;
+document.getElementById('go').onclick=()=>{feu();clearTimeout(attente);attente=setTimeout(()=>document.querySelector('#famille section').scrollIntoView({behavior:calme?'auto':'smooth'}),9500)};
+document.getElementById('feu').onclick=feu;
+document.querySelectorAll('.carte button').forEach(b=>b.onclick=()=>{const r=b.getBoundingClientRect(),c=getComputedStyle(b).backgroundColor;eclat(r.x+r.width/2,r.y,c);b.textContent='Lumière reçue ✨'});
+</script>
+</body>
+</html>
