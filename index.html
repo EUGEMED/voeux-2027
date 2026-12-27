@@ -42,6 +42,7 @@ dialog{border:0;padding:0;background:none;max-width:95vw}dialog img{max-width:95
 input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;border:1px solid #ffd37a88;background:#ffffff12;color:var(--lait);font:inherit}
 .mot{width:100%;text-align:left;background:#ffffff0d;border-left:3px solid var(--or);border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none!important}
+#moi{display:block;width:130px;height:130px;margin:1rem auto;border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid var(--or);box-shadow:0 0 28px var(--or)}
 </style>
 </head>
 <body>
@@ -72,7 +73,7 @@ input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;b
 <section>
 <h2 style="--c:#ffd37a">Notre famille</h2>
 <p>Que Dieu nous garde unis, en bonne santé et dans la joie, tout au long de l’année. Amen.</p>
-<p>Avec tout mon amour,<br>votre frère informaticien,<br><strong>EUGE-MED</strong></p>
+<p>Avec tout mon amour,<br>votre frère informaticien,<br><img id="moi" alt="Photo d’EUGE-MED" hidden><strong>EUGE-MED</strong></p>
 <button id="feu">Lancer le feu d’artifice</button>
 </section>
 </main>
@@ -81,7 +82,7 @@ input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;b
 const F=[
 ['Maman','🌹','#ff9ec0','Maman, toi qui nous as portés et tant donné, que Dieu te comble de santé, de paix et de longs jours. Que tes prières pour nous soient exaucées et que ton sourire ne s’éteigne jamais. Amen.'],
 ['Papa','🌟','#8fc7ff','Papa, notre pilier, que Dieu renouvelle tes forces et protège tes pas. Qu’il récompense tes sacrifices et t’accorde le repos du cœur, la santé et la fierté de voir grandir les tiens. Amen.'],
-['Mes frères','🛡️','#7ee8b5','Mes frères, que cette année vous ouvre des portes. Que vos projets réussissent, que vos efforts portent leurs fruits et que la sagesse guide vos choix. Restons toujours solidaires. Amen.'],
+['Mes grands frères','🛡️','#7ee8b5','Mes grands frères, que cette année vous ouvre des portes. Que vos projets réussissent, que vos efforts portent leurs fruits et que la sagesse guide vos choix. Restons toujours solidaires. Amen.'],
 ['Ma grande sœur et ses enfants','🌻','#ffb86b','Grande sœur, que Dieu te donne force et douceur dans ton foyer. Qu’il protège tes enfants, éclaire leur intelligence et les fasse grandir en santé, pour ta plus grande joie. Amen.'],
 ['Ma petite sœur','🦋','#c9a7ff','Petite sœur, que ton année soit pleine de réussite et de beaux commencements. Que Dieu te préserve, guide tes rêves et te garde confiante et rayonnante. Amen.']];
 document.documentElement.classList.add('js');
@@ -147,6 +148,7 @@ const{data:liens}=await store.createSignedUrls(noms,86400);
 $('grille').replaceChildren();
 (liens||[]).forEach((l,i)=>{if(!l.signedUrl)return;const n=noms[i],base=n.replace(/\.[^.]+$/,'').toLowerCase(),r=PORTRAITS.indexOf(base);
 const video=/\.(mp4|webm|mov)$/i.test(n),el=document.createElement(video?'video':'img');el.src=l.signedUrl;
+if(base==='moi'&&!video){$('moi').src=l.signedUrl;$('moi').hidden=false;return}
 if(r>=0&&!video){el.className='portrait';el.alt='Portrait';const c=document.querySelectorAll('#famille .carte')[r];c.querySelector('.lanterne,.portrait').replaceWith(el);return}
 if(video){el.controls=true;el.playsInline=true;el.preload='metadata'}else{el.alt='Souvenir de famille';el.loading='lazy';el.onclick=()=>{const g=document.querySelector('dialog');g.firstElementChild.src=el.src;g.showModal()}}
 $('grille').append(el)})}
