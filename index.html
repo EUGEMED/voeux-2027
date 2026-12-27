@@ -28,10 +28,24 @@ h2{font:400 clamp(3rem,13vw,4.4rem)/1.2 'Great Vibes',cursive;color:var(--c);tex
 button{font:700 1rem Nunito,system-ui,sans-serif;background:var(--c,var(--or));color:#14102e;border:0;border-radius:99px;padding:.85rem 1.6rem;cursor:pointer;box-shadow:0 0 24px var(--c,var(--or))}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#env{position:fixed;inset:0;z-index:1;background:radial-gradient(circle,#2a1e5c,#050820 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transition:opacity 1s}
+#env.ouvert{opacity:0;pointer-events:none}
+.lettre{position:relative;width:min(80vw,340px);aspect-ratio:3/2;border-radius:10px;background:#f3dfb4;box-shadow:0 20px 60px #000a,0 0 60px #ffd37a55}
+.lettre:before{content:"";position:absolute;inset:0;background:#e6c98d;clip-path:polygon(0 0,100% 0,50% 58%)}
+.lettre b{position:absolute;left:50%;top:56%;translate:-50% -50%;width:74px;height:74px;border-radius:50%;background:#9e1f35;color:#ffe3a3;display:grid;place-items:center;font:700 1.3rem Fraunces,serif;box-shadow:0 4px 12px #0007}
+.portrait{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--c);box-shadow:0 0 30px var(--c)}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;width:100%;margin:1.5rem 0}
+#grille img,#grille video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}
+#grille video{grid-column:1/-1;aspect-ratio:16/9;background:#000}
+dialog{border:0;padding:0;background:none;max-width:95vw}dialog img{max-width:95vw;max-height:85vh}dialog::backdrop{background:#000e}
+input,textarea{width:100%;margin:.4rem 0;padding:.8rem 1rem;border-radius:12px;border:1px solid #ffd37a88;background:#ffffff12;color:var(--lait);font:inherit}
+.mot{width:100%;text-align:left;background:#ffffff0d;border-left:3px solid var(--or);border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
+<div id="env"><div class="lettre"><b>EM</b></div><button id="ouvrir">Ouvrir l’enveloppe</button></div>
 <main>
 <section>
 <h1>Bonne et heureuse année</h1>
@@ -40,6 +54,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <button id="go">Ouvrir mon message</button>
 </section>
 <div id="famille"></div>
+<section id="prive">
+<h2 style="--c:#ffd37a">Nos souvenirs</h2>
+<div id="porte" style="width:100%"><p>Entrez le code de la famille pour voir l’album et laisser un mot.</p>
+<input id="code" type="password" placeholder="Code de la famille" aria-label="Code de la famille"><button id="entrer">Entrer</button></div>
+<div id="dedans" style="width:100%" hidden>
+<div id="grille"></div>
+<h2 style="--c:#ff9ec0">Livre d’or</h2>
+<input id="nom" maxlength="40" placeholder="Votre prénom" aria-label="Votre prénom">
+<textarea id="texte" maxlength="500" rows="4" placeholder="Votre réponse, vos vœux" aria-label="Votre message"></textarea>
+<button id="envoyer">Envoyer mon message</button>
+<div id="mots"></div></div>
+<p id="info" role="status"></p>
+<dialog><img alt="Souvenir en grand"></dialog>
+</section>
 <section>
 <h2 style="--c:#ffd37a">Notre famille</h2>
 <p>Que Dieu nous garde unis, en bonne santé et dans la joie, tout au long de l’année. Amen.</p>
@@ -95,6 +123,42 @@ let attente;
 document.getElementById('go').onclick=()=>{feu();clearTimeout(attente);attente=setTimeout(()=>document.querySelector('#famille section').scrollIntoView({behavior:calme?'auto':'smooth'}),9500)};
 document.getElementById('feu').onclick=feu;
 document.querySelectorAll('.carte button').forEach(b=>b.onclick=()=>{const r=b.getBoundingClientRect(),c=getComputedStyle(b).backgroundColor;eclat(r.x+r.width/2,r.y,c);b.textContent='Lumière reçue ✨'});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Collez ici les deux valeurs de votre projet Supabase (jamais la clé secrète)
+const URL_SB='https://vqbkfirouwqchtqidoud.supabase.co', CLE_SB='sb_publishable_2uWwZcnXhdlONBcdd1d_5A_EgswlSN7', COMPTE='famille@example.com';
+const $=id=>document.getElementById(id);
+$('ouvrir').onclick=()=>{$('env').classList.add('ouvert');$('go').click()};
+if(!URL_SB.startsWith('https')||!window.supabase){$('prive').hidden=true}else{
+const sb=supabase.createClient(URL_SB,CLE_SB);
+const PORTRAITS=['maman','papa','freres','grande-soeur','petite-soeur'];
+async function mots(){const{data,error}=await sb.from('messages').select('nom,texte').order('cree_le',{ascending:false});
+if(error)return $('info').textContent='Les messages ne se chargent pas. Réessayez.';
+$('mots').replaceChildren(...data.map(m=>{const d=document.createElement('div'),b=document.createElement('strong');d.className='mot';b.textContent=m.nom;d.append(b,'\n'+m.texte);return d}))}
+async function album(){const store=sb.storage.from('souvenirs');
+const{data,error}=await store.list('',{limit:100,sortBy:{column:'name',order:'asc'}});
+const noms=(data||[]).filter(f=>f.id).map(f=>f.name);
+if(error||!noms.length)return;
+const{data:liens}=await store.createSignedUrls(noms,86400);
+$('grille').replaceChildren();
+(liens||[]).forEach((l,i)=>{if(!l.signedUrl)return;const n=noms[i],base=n.replace(/\.[^.]+$/,'').toLowerCase(),r=PORTRAITS.indexOf(base);
+const video=/\.(mp4|webm|mov)$/i.test(n),el=document.createElement(video?'video':'img');el.src=l.signedUrl;
+if(r>=0&&!video){el.className='portrait';el.alt='Portrait';const c=document.querySelectorAll('#famille .carte')[r];c.querySelector('.lanterne,.portrait').replaceWith(el);return}
+if(video){el.controls=true;el.playsInline=true;el.preload='metadata'}else{el.alt='Souvenir de famille';el.loading='lazy';el.onclick=()=>{const g=document.querySelector('dialog');g.firstElementChild.src=el.src;g.showModal()}}
+$('grille').append(el)})}
+function entrer(){$('porte').hidden=true;$('dedans').hidden=false;$('info').textContent='';album();mots()}
+$('entrer').onclick=async()=>{$('info').textContent='Un instant…';
+const{error}=await sb.auth.signInWithPassword({email:COMPTE,password:$('code').value.trim()});
+if(error)$('info').textContent='Code incorrect ou connexion impossible.';else entrer()};
+$('envoyer').onclick=async()=>{const nom=$('nom').value.trim(),texte=$('texte').value.trim();
+if(!nom||!texte)return $('info').textContent='Écrivez votre prénom et votre message.';
+$('envoyer').disabled=true;const{error}=await sb.from('messages').insert({nom,texte});$('envoyer').disabled=false;
+if(error)return $('info').textContent='Le message n’est pas parti. Réessayez.';
+$('texte').value='';$('info').textContent='Merci, votre message est arrivé ✨';eclat(innerWidth/2,innerHeight/2,'#ff9ec0');mots()};
+document.querySelector('dialog').onclick=e=>e.currentTarget.close();
+sb.auth.getSession().then(({data})=>data.session&&entrer());
+}
 </script>
 </body>
 </html>
